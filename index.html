@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FerryTix - Aplikasi Tiket Kapal Ferry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .ferry-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .notification {
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-ship text-2xl ferry-animation"></i>
+                    <span class="text-2xl font-bold">FerryTix</span>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#" onclick="showMainContent()" class="hover:text-blue-200 transition-colors">Beranda</a>
+                    <a href="#" class="hover:text-blue-200 transition-colors">Jadwal</a>
+                    <a href="#" class="hover:text-blue-200 transition-colors">Rute</a>
+                    <a href="#" class="hover:text-blue-200 transition-colors">Bantuan</a>
+                    <a href="#" id="adminMenuLink" onclick="showAdminDashboard()" class="hover:text-blue-200 transition-colors hidden">Dashboard Admin</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <select id="languageSelect" class="bg-white/20 text-white rounded px-3 py-1 text-sm">
+                        <option value="id">🇮🇩 ID</option>
+                        <option value="en">🇺🇸 EN</option>
+                    </select>
+                    <button id="loginBtn" class="bg-white text-blue-600 px-4 py-2 rounded-lg font-semibold hover:bg-blue-50 transition-colors">
+                        <i class="fas fa-user mr-2"></i>Masuk
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div id="mainContent" class="container mx-auto px-4 py-8">
+        <!-- Hero Section -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">Pesan Tiket Ferry Online</h1>
+            <p class="text-xl text-gray-600">Mudah, Cepat, dan Terpercaya</p>
+        </div>
+
+        <!-- Search Form -->
+        <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Pelabuhan Asal</label>
+                    <select id="fromPort" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Pilih Pelabuhan</option>
+                        <option value="jakarta">Jakarta (Tanjung Priok)</option>
+                        <option value="surabaya">Surabaya (Tanjung Perak)</option>
+                        <option value="bali">Bali (Gilimanuk)</option>
+                        <option value="lombok">Lombok (Lembar)</option>
+                        <option value="batam">Batam (Sekupang)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Pelabuhan Tujuan</label>
+                    <select id="toPort" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Pilih Pelabuhan</option>
+                        <option value="jakarta">Jakarta (Tanjung Priok)</option>
+                        <option value="surabaya">Surabaya (Tanjung Perak)</option>
+                        <option value="bali">Bali (Gilimanuk)</option>
+                        <option value="lombok">Lombok (Lembar)</option>
+                        <option value="batam">Batam (Sekupang)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Keberangkatan</label>
+                    <input type="date" id="departureDate" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Penumpang</label>
+                    <select id="passengers" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="1">1 Penumpang</option>
+                        <option value="2">2 Penumpang</option>
+                        <option value="3">3 Penumpang</option>
+                        <option value="4">4 Penumpang</option>
+                        <option value="5">5+ Penumpang</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button id="searchBtn" class="w-full gradient-bg text-white p-3 rounded-lg font-semibold hover:opacity-90 transition-opacity">
+                        <i class="fas fa-search mr-2"></i>Cari Ferry
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Vehicle Selection -->
+            <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                <label class="block text-sm font-medium text-gray-700 mb-3">Kendaraan (Opsional)</label>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="checkbox" name="vehicle" value="motorcycle" class="rounded">
+                        <span class="text-sm">🏍️ Motor</span>
+                    </label>
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="checkbox" name="vehicle" value="car" class="rounded">
+                        <span class="text-sm">🚗 Mobil</span>
+                    </label>
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="checkbox" name="vehicle" value="truck" class="rounded">
+                        <span class="text-sm">🚛 Truk</span>
+                    </label>
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="checkbox" name="vehicle" value="bus" class="rounded">
+                        <span class="text-sm">🚌 Bus</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Features -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover cursor-pointer" onclick="showFeature('tracking')">
+                <div class="text-center">
+                    <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-map-marker-alt text-2xl text-blue-600"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Tracking Kapal</h3>
+                    <p class="text-gray-600">Pantau posisi kapal secara real-time</p>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover cursor-pointer" onclick="showFeature('checkin')">
+                <div class="text-center">
+                    <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-qrcode text-2xl text-green-600"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Check-in Online</h3>
+                    <p class="text-gray-600">Check-in mudah dengan QR Code</p>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover cursor-pointer" onclick="showFeature('history')">
+                <div class="text-center">
+                    <div class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-history text-2xl text-purple-600"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Riwayat Perjalanan</h3>
+                    <p class="text-gray-600">Lihat semua perjalanan Anda</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Popular Routes -->
+        <div class="mb-12">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Rute Populer</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover cursor-pointer" onclick="selectRoute('jakarta-bali')">
+                    <div class="h-48 bg-gradient-to-r from-blue-400 to-blue-600 flex items-center justify-center">
+                        <div class="text-center text-white">
+                            <i class="fas fa-ship text-4xl mb-2"></i>
+                            <h3 class="text-xl font-bold">Jakarta - Bali</h3>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-gray-600">Mulai dari</span>
+                            <span class="text-2xl font-bold text-blue-600">Rp 150.000</span>
+                        </div>
+                        <p class="text-gray-600 text-sm">Durasi: 12 jam • 3x sehari</p>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover cursor-pointer" onclick="selectRoute('surabaya-lombok')">
+                    <div class="h-48 bg-gradient-to-r from-green-400 to-green-600 flex items-center justify-center">
+                        <div class="text-center text-white">
+                            <i class="fas fa-ship text-4xl mb-2"></i>
+                            <h3 class="text-xl font-bold">Surabaya - Lombok</h3>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-gray-600">Mulai dari</span>
+                            <span class="text-2xl font-bold text-green-600">Rp 200.000</span>
+                        </div>
+                        <p class="text-gray-600 text-sm">Durasi: 8 jam • 2x sehari</p>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover cursor-pointer" onclick="selectRoute('batam-singapore')">
+                    <div class="h-48 bg-gradient-to-r from-purple-400 to-purple-600 flex items-center justify-center">
+                        <div class="text-center text-white">
+                            <i class="fas fa-ship text-4xl mb-2"></i>
+                            <h3 class="text-xl font-bold">Batam - Singapore</h3>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-gray-600">Mulai dari</span>
+                            <span class="text-2xl font-bold text-purple-600">Rp 300.000</span>
+                        </div>
+                        <p class="text-gray-600 text-sm">Durasi: 1 jam • 6x sehari</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Masuk ke FerryTix</h2>
+                <p class="text-gray-600 mt-2">Akses semua fitur dengan mudah</p>
+            </div>
+            
+            <div class="space-y-4">
+                <button class="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fab fa-google mr-2"></i>Masuk dengan Google
+                </button>
+                <button class="w-full bg-blue-800 text-white p-3 rounded-lg hover:bg-blue-900 transition-colors">
+                    <i class="fab fa-facebook mr-2"></i>Masuk dengan Facebook
+                </button>
+                
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-300"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-white text-gray-500">atau</span>
+                    </div>
+                </div>
+                
+                <input type="email" id="loginEmail" placeholder="Email atau No. HP" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <input type="password" id="loginPassword" placeholder="Password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                
+                <button id="loginSubmitBtn" class="w-full gradient-bg text-white p-3 rounded-lg font-semibold hover:opacity-90 transition-opacity">
+                    Masuk
+                </button>
+                
+                <div class="text-center mt-4">
+                    <p class="text-xs text-gray-500">Demo Admin: admin@ferrytix.com / admin123</p>
+                </div>
+                
+                <button id="guestBtn" class="w-full bg-gray-200 text-gray-700 p-3 rounded-lg hover:bg-gray-300 transition-colors">
+                    Lanjutkan sebagai Tamu
+                </button>
+            </div>
+            
+            <div class="text-center mt-6">
+                <p class="text-sm text-gray-600">
+                    Belum punya akun? 
+                    <a href="#" class="text-blue-600 hover:underline">Daftar sekarang</a>
+                </p>
+            </div>
+            
+            <button id="closeLoginModal" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Search Results Modal -->
+    <div id="searchResultsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-gray-800">Hasil Pencarian Ferry</h2>
+                    <button id="closeSearchModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <p class="text-gray-600 mt-2" id="searchSummary">Jakarta → Bali • 25 Des 2024 • 1 Penumpang</p>
+            </div>
+            
+            <div class="p-6">
+                <div id="ferryResults" class="space-y-4">
+                    <!-- Ferry results will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-gray-800">Detail Pemesanan</h2>
+                    <button id="closeBookingModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div id="bookingDetails">
+                    <!-- Booking details will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature Modals -->
+    <div id="featureModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b">
+                <div class="flex justify-between items-center">
+                    <h2 id="featureTitle" class="text-2xl font-bold text-gray-800"></h2>
+                    <button id="closeFeatureModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div id="featureContent">
+                    <!-- Feature content will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard (Hidden by default) -->
+    <div id="adminDashboard" class="hidden">
+        <div class="container mx-auto px-4 py-8">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">Dashboard Admin</h1>
+                <p class="text-gray-600">Kelola sistem tiket ferry</p>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center">
+                        <div class="bg-blue-100 p-3 rounded-full">
+                            <i class="fas fa-ticket-alt text-blue-600 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm text-gray-600">Tiket Terjual Hari Ini</p>
+                            <p class="text-2xl font-bold text-gray-800">1,247</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center">
+                        <div class="bg-green-100 p-3 rounded-full">
+                            <i class="fas fa-money-bill-wave text-green-600 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm text-gray-600">Pendapatan Hari Ini</p>
+                            <p class="text-2xl font-bold text-gray-800">Rp 245M</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center">
+                        <div class="bg-purple-100 p-3 rounded-full">
+                            <i class="fas fa-ship text-purple-600 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm text-gray-600">Kapal Aktif</p>
+                            <p class="text-2xl font-bold text-gray-800">24</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center">
+                        <div class="bg-orange-100 p-3 rounded-full">
+                            <i class="fas fa-users text-orange-600 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm text-gray-600">Penumpang Hari Ini</p>
+                            <p class="text-2xl font-bold text-gray-800">3,891</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Manajemen Jadwal</h3>
+                    <div class="space-y-3">
+                        <button onclick="showScheduleManager('add')" class="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Tambah Jadwal
+                        </button>
+                        <button onclick="showScheduleManager('edit')" class="w-full bg-gray-200 text-gray-700 p-3 rounded-lg hover:bg-gray-300 transition-colors">
+                            <i class="fas fa-edit mr-2"></i>Edit Jadwal
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Manajemen Rute</h3>
+                    <div class="space-y-3">
+                        <button onclick="showRouteManager('add')" class="w-full bg-teal-600 text-white p-3 rounded-lg hover:bg-teal-700 transition-colors">
+                            <i class="fas fa-route mr-2"></i>Tambah Rute
+                        </button>
+                        <button onclick="showRouteManager('edit')" class="w-full bg-gray-200 text-gray-700 p-3 rounded-lg hover:bg-gray-300 transition-colors">
+                            <i class="fas fa-map mr-2"></i>Kelola Rute
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Validasi Boarding</h3>
+                    <div class="space-y-3">
+                        <button onclick="showBoardingValidator('scan')" class="w-full bg-green-600 text-white p-3 rounded-lg hover:bg-green-700 transition-colors">
+                            <i class="fas fa-qrcode mr-2"></i>Scan QR Code
+                        </button>
+                        <button onclick="showBoardingValidator('list')" class="w-full bg-gray-200 text-gray-700 p-3 rounded-lg hover:bg-gray-300 transition-colors">
+                            <i class="fas fa-list mr-2"></i>Daftar Penumpang
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Broadcast Notifikasi</h3>
+                    <div class="space-y-3">
+                        <button onclick="showBroadcastManager('warning')" class="w-full bg-red-600 text-white p-3 rounded-lg hover:bg-red-700 transition-colors">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>Kirim Peringatan
+                        </button>
+                        <button onclick="showBroadcastManager('general')" class="w-full bg-gray-200 text-gray-700 p-3 rounded-lg hover:bg-gray-300 transition-colors">
+                            <i class="fas fa-bell mr-2"></i>Notifikasi Umum
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Utilitas Sistem</h3>
+                    <div class="space-y-3">
+                        <button onclick="showAdminUtilities()" class="w-full bg-purple-600 text-white p-3 rounded-lg hover:bg-purple-700 transition-colors">
+                            <i class="fas fa-cogs mr-2"></i>Kelola Data
+                        </button>
+                        <button onclick="updateDashboardStats()" class="w-full bg-gray-200 text-gray-700 p-3 rounded-lg hover:bg-gray-300 transition-colors">
+                            <i class="fas fa-sync-alt mr-2"></i>Refresh Stats
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Management Modals -->
+    <!-- Schedule Manager Modal -->
+    <div id="scheduleManagerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b">
+                <div class="flex justify-between items-center">
+                    <h2 id="scheduleManagerTitle" class="text-2xl font-bold text-gray-800">Manajemen Jadwal</h2>
+                    <button id="closeScheduleManagerModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6">
+                <div id="scheduleManagerContent">
+                    <!-- Content will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Boarding Validator Modal -->
+    <div id="boardingValidatorModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b">
+                <div class="flex justify-between items-center">
+                    <h2 id="boardingValidatorTitle" class="text-2xl font-bold text-gray-800">Validasi Boarding</h2>
+                    <button id="closeBoardingValidatorModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6">
+                <div id="boardingValidatorContent">
+                    <!-- Content will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Broadcast Manager Modal -->
+    <div id="broadcastManagerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b">
+                <div class="flex justify-between items-center">
+                    <h2 id="broadcastManagerTitle" class="text-2xl font-bold text-gray-800">Broadcast Notifikasi</h2>
+                    <button id="closeBroadcastManagerModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6">
+                <div id="broadcastManagerContent">
+                    <!-- Content will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Route Manager Modal -->
+    <div id="routeManagerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b">
+                <div class="flex justify-between items-center">
+                    <h2 id="routeManagerTitle" class="text-2xl font-bold text-gray-800">Manajemen Rute</h2>
+                    <button id="closeRouteManagerModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6">
+                <div id="routeManagerContent">
+                    <!-- Content will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Route Port Modifier Modal -->
+    <div id="routePortModifierModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-gray-800">Ubah Pelabuhan Rute</h2>
+                    <button id="closeRoutePortModifierModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6">
+                <div id="routePortModifierContent">
+                    <!-- Content will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="fixed top-4 right-4 z-50 space-y-2">
+        <!-- Notifications will appear here -->
+    </div>
+
+    <script>
+        // Global state
+        let currentUser = null;
+        let currentLanguage = 'id';
+        let searchResults = [];
+        let selectedFerry = null;
+        let scheduleData = [];
+        let passengerData = [];
+        let broadcastHistory = [];
+
+        // Sample data
+        const ferryData = [
+            {
+                id: 1,
+                name: "KMP Dharma Ferry I",
+                route: "jakarta-bali",
+                departure: "08:00",
+                arrival: "20:00",
+                duration: "12h",
+                price: {
+                    economy: 150000,
+                    vip: 250000,
+                    cabin: 400000
+                },
+                facilities: ["WiFi", "Restaurant", "AC", "Toilet"],
+                capacity: {
+                    economy: 200,
+                    vip: 50,
+                    cabin: 20
+                },
+                available: {
+                    economy: 150,
+                    vip: 30,
+                    cabin: 15
+                }
+            },
+            {
+                id: 2,
+                name: "KMP Nusantara Express",
+                route: "jakarta-bali",
+                departure: "14:00",
+                arrival: "02:00",
+                duration: "12h",
+                price: {
+                    economy: 175000,
+                    vip: 275000,
+                    cabin: 450000
+                },
+                facilities: ["WiFi", "Restaurant", "AC", "Toilet", "Entertainment"],
+                capacity: {
+                    economy: 250,
+                    vip: 60,
+                    cabin: 25
+                },
+                available: {
+                    economy: 200,
+                    vip: 45,
+                    cabin: 20
+                }
+            }
+        ];
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            setTodayDate();
+        });
+
+        function initializeApp() {
+            // Check if user is logged in (simulate)
+            const savedUser = localStorage.getItem('ferryTixUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateUIForLoggedInUser();
+            }
+        }
+
+        function setupEventListeners() {
+            // Login modal
+            document.getElementById('loginBtn').addEventListener('click', () => {
+                document.getElementById('loginModal').classList.remove('hidden');
+                document.getElementById('loginModal').classList.add('flex');
+            });
+
+            document.getElementById('closeLoginModal').addEventListener('click', closeLoginModal);
+            document.getElementById('guestBtn').addEventListener('click', () => {
+                closeLoginModal();
+                showNotification('Melanjutkan sebagai tamu', 'info');
+            });
+
+            // Login form submission
+            document.getElementById('loginSubmitBtn').addEventListener('click', handleLogin);
+            document.getElementById('loginPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    handleLogin();
+                }
+            });
+
+            // Search functionality
+            document.getElementById('searchBtn').addEventListener('click', performSearch);
+
+            // Close modals
+            document.getElementById('closeSearchModal').addEventListener('click', closeSearchModal);
+            document.getElementById('closeBookingModal').addEventListener('click', closeBookingModal);
+            document.getElementById('closeFeatureModal').addEventListener('click', closeFeatureModal);
+
+            // Language selector
+            document.getElementById('languageSelect').addEventListener('change', function(e) {
+                currentLanguage = e.target.value;
+                updateLanguage();
+            });
+
+            // Close modals when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target.classList.contains('bg-black')) {
+                    closeAllModals();
+                }
+            });
+
+            // Admin modal close handlers
+            document.getElementById('closeScheduleManagerModal').addEventListener('click', closeScheduleManagerModal);
+            document.getElementById('closeBoardingValidatorModal').addEventListener('click', closeBoardingValidatorModal);
+            document.getElementById('closeBroadcastManagerModal').addEventListener('click', closeBroadcastManagerModal);
+
+            // Initialize admin data
+            initializeAdminData();
+        }
+
+        function setTodayDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('departureDate').value = today;
+        }
+
+        function initializeAdminData() {
+            // Load data from localStorage or use default data
+            scheduleData = loadFromStorage('ferryTix_schedules') || [
+                {
+                    id: 'SCH001',
+                    ferryName: 'KMP Dharma Ferry I',
+                    route: 'Jakarta - Bali',
+                    departure: '08:00',
+                    arrival: '20:00',
+                    date: '2024-12-25',
+                    status: 'active',
+                    capacity: 270,
+                    booked: 195,
+                    economyPrice: 150000,
+                    vipPrice: 250000,
+                    cabinPrice: 400000
+                },
+                {
+                    id: 'SCH002',
+                    ferryName: 'KMP Nusantara Express',
+                    route: 'Surabaya - Lombok',
+                    departure: '14:00',
+                    arrival: '22:00',
+                    date: '2024-12-25',
+                    status: 'active',
+                    capacity: 335,
+                    booked: 265,
+                    economyPrice: 175000,
+                    vipPrice: 275000,
+                    cabinPrice: 450000
+                },
+                {
+                    id: 'SCH003',
+                    ferryName: 'KMP Batam Express',
+                    route: 'Batam - Singapore',
+                    departure: '09:30',
+                    arrival: '10:30',
+                    date: '2024-12-25',
+                    status: 'delayed',
+                    capacity: 150,
+                    booked: 89,
+                    economyPrice: 300000,
+                    vipPrice: 450000,
+                    cabinPrice: 600000
+                }
+            ];
+
+            passengerData = loadFromStorage('ferryTix_passengers') || [
+                {
+                    id: 'TKT001',
+                    name: 'Ahmad Wijaya',
+                    email: 'ahmad@email.com',
+                    phone: '081234567890',
+                    scheduleId: 'SCH001',
+                    seatClass: 'economy',
+                    boardingStatus: 'pending',
+                    checkInTime: null
+                },
+                {
+                    id: 'TKT002',
+                    name: 'Sari Indah',
+                    email: 'sari@email.com',
+                    phone: '081234567891',
+                    scheduleId: 'SCH001',
+                    seatClass: 'vip',
+                    boardingStatus: 'checked-in',
+                    checkInTime: '2024-12-25 07:30'
+                },
+                {
+                    id: 'TKT003',
+                    name: 'Budi Santoso',
+                    email: 'budi@email.com',
+                    phone: '081234567892',
+                    scheduleId: 'SCH002',
+                    seatClass: 'cabin',
+                    boardingStatus: 'boarded',
+                    checkInTime: '2024-12-25 13:15'
+                }
+            ];
+
+            broadcastHistory = loadFromStorage('ferryTix_broadcasts') || [
+                {
+                    id: 'BC001',
+                    type: 'warning',
+                    title: 'Cuaca Buruk',
+                    message: 'Peringatan cuaca buruk di rute Jakarta-Bali. Kemungkinan delay 30 menit.',
+                    timestamp: '2024-12-25 06:30',
+                    recipients: 'SCH001',
+                    status: 'sent'
+                },
+                {
+                    id: 'BC002',
+                    type: 'general',
+                    title: 'Promo Spesial',
+                    message: 'Dapatkan diskon 20% untuk pemesanan bulan depan!',
+                    timestamp: '2024-12-24 15:00',
+                    recipients: 'all',
+                    status: 'sent'
+                }
+            ];
+
+            // Save initial data to localStorage if not exists
+            saveToStorage('ferryTix_schedules', scheduleData);
+            saveToStorage('ferryTix_passengers', passengerData);
+            saveToStorage('ferryTix_broadcasts', broadcastHistory);
+        }
+
+        // LocalStorage helper functions
+        function saveToStorage(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+            } catch (error) {
+                console.error('Error saving to localStorage:', error);
+                showNotification('Error menyimpan data', 'error');
+            }
+        }
+
+        function loadFromStorage(key) {
+            try {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : null;
+            } catch (error) {
+                console.error('Error loading from localStorage:', error);
+                return null;
+            }
+        }
+
+        function performSearch() {
+            const fromPort = document.getElementById('fromPort').value;
+            const toPort = document.getElementById('toPort').value;
+            const departureDate = document.getElementById('departureDate').value;
+            const passengers = document.getElementById('passengers').value;
+
+            if (!fromPort || !toPort || !departureDate) {
+                showNotification('Mohon lengkapi semua field pencarian', 'error');
+                return;
+            }
+
+            if (fromPort === toPort) {
+                showNotification('Pelabuhan asal dan tujuan tidak boleh sama', 'error');
+                return;
+            }
+
+            // Simulate search
+            const route = `${fromPort}-${toPort}`;
+            searchResults = ferryData.filter(ferry => ferry.route === route || ferry.route === `${toPort}-${fromPort}`);
+
+            if (searchResults.length === 0) {
+                // Generate sample results for any route
+                searchResults = [
+                    {
+                        ...ferryData[0],
+                        route: route,
+                        name: `KMP ${fromPort.charAt(0).toUpperCase() + fromPort.slice(1)} Express`
+                    },
+                    {
+                        ...ferryData[1],
+                        route: route,
+                        name: `KMP ${toPort.charAt(0).toUpperCase() + toPort.slice(1)} Ferry`
+                    }
+                ];
+            }
+
+            displaySearchResults(fromPort, toPort, departureDate, passengers);
+        }
+
+        function displaySearchResults(from, to, date, passengers) {
+            const modal = document.getElementById('searchResultsModal');
+            const summary = document.getElementById('searchSummary');
+            const results = document.getElementById('ferryResults');
+
+            // Update summary
+            const fromName = document.querySelector(`#fromPort option[value="${from}"]`).textContent;
+            const toName = document.querySelector(`#toPort option[value="${to}"]`).textContent;
+            const formattedDate = new Date(date).toLocaleDateString('id-ID', { 
+                day: 'numeric', 
+                month: 'short', 
+                year: 'numeric' 
+            });
+            
+            summary.textContent = `${fromName} → ${toName} • ${formattedDate} • ${passengers} Penumpang`;
+
+            // Clear previous results
+            results.innerHTML = '';
+
+            // Display ferry results
+            searchResults.forEach(ferry => {
+                const ferryCard = createFerryCard(ferry);
+                results.appendChild(ferryCard);
+            });
+
+            // Show modal
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function createFerryCard(ferry) {
+            const card = document.createElement('div');
+            card.className = 'bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-shadow';
+            
+            card.innerHTML = `
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-800">${ferry.name}</h3>
+                        <div class="flex items-center text-gray-600 mt-2">
+                            <i class="fas fa-clock mr-2"></i>
+                            <span>${ferry.departure} - ${ferry.arrival} (${ferry.duration})</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm text-gray-600">Mulai dari</p>
+                        <p class="text-2xl font-bold text-blue-600">Rp ${ferry.price.economy.toLocaleString('id-ID')}</p>
+                    </div>
+                </div>
+                
+                <div class="flex flex-wrap gap-2 mb-4">
+                    ${ferry.facilities.map(facility => `
+                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">${facility}</span>
+                    `).join('')}
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-medium">Ekonomi</span>
+                            <span class="text-lg font-bold text-gray-800">Rp ${ferry.price.economy.toLocaleString('id-ID')}</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-3">Tersisa ${ferry.available.economy} kursi</p>
+                        <button onclick="selectSeat('${ferry.id}', 'economy')" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            Pilih
+                        </button>
+                    </div>
+                    
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-medium">VIP</span>
+                            <span class="text-lg font-bold text-gray-800">Rp ${ferry.price.vip.toLocaleString('id-ID')}</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-3">Tersisa ${ferry.available.vip} kursi</p>
+                        <button onclick="selectSeat('${ferry.id}', 'vip')" class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors">
+                            Pilih
+                        </button>
+                    </div>
+                    
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-medium">Kabin</span>
+                            <span class="text-lg font-bold text-gray-800">Rp ${ferry.price.cabin.toLocaleString('id-ID')}</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-3">Tersisa ${ferry.available.cabin} kabin</p>
+                        <button onclick="selectSeat('${ferry.id}', 'cabin')" class="w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                            Pilih
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function selectSeat(ferryId, seatClass) {
+            selectedFerry = searchResults.find(f => f.id == ferryId);
+            if (!selectedFerry) return;
+
+            closeSearchModal();
+            showBookingModal(selectedFerry, seatClass);
+        }
+
+        function showBookingModal(ferry, seatClass) {
+            const modal = document.getElementById('bookingModal');
+            const details = document.getElementById('bookingDetails');
+            
+            const price = ferry.price[seatClass];
+            const passengers = parseInt(document.getElementById('passengers').value);
+            const totalPrice = price * passengers;
+            
+            details.innerHTML = `
+                <div class="space-y-6">
+                    <!-- Ferry Info -->
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h3 class="font-semibold text-gray-800 mb-2">${ferry.name}</h3>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <span class="text-gray-600">Keberangkatan:</span>
+                                <p class="font-medium">${ferry.departure}</p>
+                            </div>
+                            <div>
+                                <span class="text-gray-600">Tiba:</span>
+                                <p class="font-medium">${ferry.arrival}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Passenger Info -->
+                    <div>
+                        <h4 class="font-semibold text-gray-800 mb-3">Informasi Penumpang</h4>
+                        <div class="space-y-3">
+                            ${Array.from({length: passengers}, (_, i) => `
+                                <div class="border border-gray-200 rounded-lg p-4">
+                                    <h5 class="font-medium mb-3">Penumpang ${i + 1}</h5>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        <input type="text" placeholder="Nama Lengkap" class="p-2 border border-gray-300 rounded-lg">
+                                        <input type="text" placeholder="No. Identitas (KTP/Passport)" class="p-2 border border-gray-300 rounded-lg">
+                                        <input type="tel" placeholder="No. HP" class="p-2 border border-gray-300 rounded-lg">
+                                        <select class="p-2 border border-gray-300 rounded-lg">
+                                            <option value="">Jenis Kelamin</option>
+                                            <option value="L">Laki-laki</option>
+                                            <option value="P">Perempuan</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <!-- Vehicle Info -->
+                    <div>
+                        <h4 class="font-semibold text-gray-800 mb-3">Informasi Kendaraan (Opsional)</h4>
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <select class="p-2 border border-gray-300 rounded-lg">
+                                    <option value="">Jenis Kendaraan</option>
+                                    <option value="motorcycle">Motor</option>
+                                    <option value="car">Mobil</option>
+                                    <option value="truck">Truk</option>
+                                    <option value="bus">Bus</option>
+                                </select>
+                                <input type="text" placeholder="Nomor Polisi" class="p-2 border border-gray-300 rounded-lg">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Price Summary -->
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <h4 class="font-semibold text-gray-800 mb-3">Ringkasan Harga</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span>Tiket ${seatClass.charAt(0).toUpperCase() + seatClass.slice(1)} (${passengers}x)</span>
+                                <span>Rp ${totalPrice.toLocaleString('id-ID')}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Biaya Admin</span>
+                                <span>Rp 5.000</span>
+                            </div>
+                            <div class="border-t pt-2 flex justify-between font-bold text-lg">
+                                <span>Total</span>
+                                <span class="text-blue-600">Rp ${(totalPrice + 5000).toLocaleString('id-ID')}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Methods -->
+                    <div>
+                        <h4 class="font-semibold text-gray-800 mb-3">Metode Pembayaran</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <label class="border border-gray-200 rounded-lg p-3 cursor-pointer hover:bg-gray-50">
+                                <input type="radio" name="payment" value="ovo" class="sr-only">
+                                <div class="text-center">
+                                    <div class="text-2xl mb-1">💳</div>
+                                    <div class="text-sm font-medium">OVO</div>
+                                </div>
+                            </label>
+                            <label class="border border-gray-200 rounded-lg p-3 cursor-pointer hover:bg-gray-50">
+                                <input type="radio" name="payment" value="gopay" class="sr-only">
+                                <div class="text-center">
+                                    <div class="text-2xl mb-1">💰</div>
+                                    <div class="text-sm font-medium">GoPay</div>
+                                </div>
+                            </label>
+                            <label class="border border-gray-200 rounded-lg p-3 cursor-pointer hover:bg-gray-50">
+                                <input type="radio" name="payment" value="dana" class="sr-only">
+                                <div class="text-center">
+                                    <div class="text-2xl mb-1">💵</div>
+                                    <div class="text-sm font-medium">DANA</div>
+                                </div>
+                            </label>
+                            <label class="border border-gray-200 rounded-lg p-3 cursor-pointer hover:bg-gray-50">
+                                <input type="radio" name="payment" value="bank" class="sr-only">
+                                <div class="text-center">
+                                    <div class="text-2xl mb-1">🏦</div>
+                                    <div class="text-sm font-medium">Bank</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex space-x-4">
+                        <button onclick="closeBookingModal()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300 transition-colors">
+                            Batal
+                        </button>
+                        <button onclick="processBooking()" class="flex-1 gradient-bg text-white py-3 rounded-lg hover:opacity-90 transition-opacity">
+                            Bayar Sekarang
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function processBooking() {
+            // Simulate booking process
+            closeBookingModal();
+            showNotification('Pemesanan berhasil! E-ticket telah dikirim ke email Anda.', 'success');
+            
+            // Generate QR code (simulate)
+            setTimeout(() => {
+                showQRCode();
+            }, 2000);
+        }
+
+        function showQRCode() {
+            const qrModal = document.createElement('div');
+            qrModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            qrModal.innerHTML = `
+                <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4 text-center">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">E-Ticket Anda</h3>
+                    <div class="bg-gray-100 p-8 rounded-lg mb-4">
+                        <div class="text-6xl">📱</div>
+                        <p class="text-sm text-gray-600 mt-2">QR Code Boarding Pass</p>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">Tunjukkan QR code ini saat boarding</p>
+                    <div class="space-y-2">
+                        <button onclick="this.parentElement.parentElement.parentElement.remove()" class="w-full gradient-bg text-white py-2 rounded-lg">
+                            Tutup
+                        </button>
+                        <button class="w-full bg-gray-200 text-gray-700 py-2 rounded-lg">
+                            Download PDF
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(qrModal);
+        }
+
+        function selectRoute(route) {
+            const routes = {
+                'jakarta-bali': { from: 'jakarta', to: 'bali' },
+                'surabaya-lombok': { from: 'surabaya', to: 'lombok' },
+                'batam-singapore': { from: 'batam', to: 'singapore' }
+            };
+            
+            if (routes[route]) {
+                document.getElementById('fromPort').value = routes[route].from;
+                document.getElementById('toPort').value = routes[route].to;
+                document.getElementById('searchBtn').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function showFeature(feature) {
+            const modal = document.getElementById('featureModal');
+            const title = document.getElementById('featureTitle');
+            const content = document.getElementById('featureContent');
+            
+            const features = {
+                tracking: {
+                    title: 'Tracking Kapal Real-time',
+                    content: `
+                        <div class="space-y-4">
+                            <div class="bg-blue-50 rounded-lg p-4">
+                                <h4 class="font-semibold mb-2">🚢 KMP Dharma Ferry I</h4>
+                                <p class="text-sm text-gray-600 mb-2">Jakarta → Bali</p>
+                                <div class="flex items-center space-x-4">
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Dalam Perjalanan</span>
+                                    <span class="text-sm">ETA: 2 jam 30 menit</span>
+                                </div>
+                            </div>
+                            <div class="bg-gray-100 rounded-lg p-8 text-center">
+                                <div class="text-4xl mb-2">🗺️</div>
+                                <p class="text-gray-600">Peta tracking akan ditampilkan di sini</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <span class="text-gray-600">Kecepatan:</span>
+                                    <p class="font-medium">18 knot</p>
+                                </div>
+                                <div>
+                                    <span class="text-gray-600">Cuaca:</span>
+                                    <p class="font-medium">Cerah ☀️</p>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                },
+                checkin: {
+                    title: 'Check-in Online',
+                    content: `
+                        <div class="space-y-4">
+                            <div class="text-center">
+                                <div class="bg-green-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-qrcode text-3xl text-green-600"></i>
+                                </div>
+                                <h4 class="font-semibold mb-2">Scan QR Code untuk Check-in</h4>
+                                <p class="text-gray-600 text-sm mb-4">Tunjukkan QR code tiket Anda di counter check-in</p>
+                            </div>
+                            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                                <h5 class="font-medium text-yellow-800 mb-2">⏰ Waktu Check-in:</h5>
+                                <ul class="text-sm text-yellow-700 space-y-1">
+                                    <li>• Domestik: 30 menit sebelum keberangkatan</li>
+                                    <li>• Internasional: 60 menit sebelum keberangkatan</li>
+                                    <li>• Dengan kendaraan: 45 menit sebelum keberangkatan</li>
+                                </ul>
+                            </div>
+                            <button class="w-full gradient-bg text-white py-3 rounded-lg">
+                                <i class="fas fa-camera mr-2"></i>Buka Scanner QR
+                            </button>
+                        </div>
+                    `
+                },
+                history: {
+                    title: 'Riwayat Perjalanan',
+                    content: `
+                        <div class="space-y-4">
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <h4 class="font-semibold">Jakarta → Bali</h4>
+                                        <p class="text-sm text-gray-600">15 Des 2024 • KMP Dharma Ferry I</p>
+                                    </div>
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Selesai</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-600">Tiket: #FT240001</span>
+                                    <button class="text-blue-600 text-sm hover:underline">Download</button>
+                                </div>
+                            </div>
+                            
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <h4 class="font-semibold">Surabaya → Lombok</h4>
+                                        <p class="text-sm text-gray-600">10 Des 2024 • KMP Nusantara Express</p>
+                                    </div>
+                                    <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">Akan Datang</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-600">Tiket: #FT240002</span>
+                                    <button class="text-blue-600 text-sm hover:underline">Lihat Detail</button>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center py-4">
+                                <button class="text-blue-600 hover:underline">Lihat Semua Riwayat</button>
+                            </div>
+                        </div>
+                    `
+                }
+            };
+            
+            if (features[feature]) {
+                title.textContent = features[feature].title;
+                content.innerHTML = features[feature].content;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500',
+                warning: 'bg-yellow-500'
+            };
+            
+            notification.className = `notification ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg max-w-sm`;
+            notification.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            if (!email || !password) {
+                showNotification('Mohon isi email dan password', 'error');
+                return;
+            }
+
+            // Admin credentials check
+            if (email === 'admin@ferrytix.com' && password === 'admin123') {
+                currentUser = {
+                    id: 'admin',
+                    name: 'Admin FerryTix',
+                    email: email,
+                    role: 'admin'
+                };
+                localStorage.setItem('ferryTixUser', JSON.stringify(currentUser));
+                closeLoginModal();
+                updateUIForLoggedInUser();
+                showNotification('Selamat datang, Admin!', 'success');
+                
+                // Show admin menu
+                document.getElementById('adminMenuLink').classList.remove('hidden');
+                
+                // Auto redirect to admin dashboard
+                setTimeout(() => {
+                    showAdminDashboard();
+                }, 1500);
+                return;
+            }
+
+            // Regular user login (demo)
+            if (email && password.length >= 6) {
+                currentUser = {
+                    id: 'user_' + Date.now(),
+                    name: email.split('@')[0],
+                    email: email,
+                    role: 'user'
+                };
+                localStorage.setItem('ferryTixUser', JSON.stringify(currentUser));
+                closeLoginModal();
+                updateUIForLoggedInUser();
+                showNotification('Login berhasil!', 'success');
+                return;
+            }
+
+            showNotification('Email atau password salah', 'error');
+        }
+
+        function updateUIForLoggedInUser() {
+            const loginBtn = document.getElementById('loginBtn');
+            loginBtn.innerHTML = `<i class="fas fa-user-circle mr-2"></i>${currentUser.name}`;
+            loginBtn.onclick = () => showUserMenu();
+            
+            // Show admin menu if user is admin
+            if (currentUser.role === 'admin') {
+                document.getElementById('adminMenuLink').classList.remove('hidden');
+            }
+        }
+
+        function showUserMenu() {
+            // Create user menu dropdown
+            const existingMenu = document.getElementById('userMenu');
+            if (existingMenu) {
+                existingMenu.remove();
+                return;
+            }
+
+            const userMenu = document.createElement('div');
+            userMenu.id = 'userMenu';
+            userMenu.className = 'absolute top-16 right-4 bg-white rounded-lg shadow-lg border border-gray-200 py-2 min-w-48 z-50';
+            
+            const menuItems = [
+                { icon: 'fas fa-user', text: 'Profil Saya', action: () => showNotification('Fitur profil akan segera hadir', 'info') },
+                { icon: 'fas fa-history', text: 'Riwayat Pemesanan', action: () => showFeature('history') },
+                { icon: 'fas fa-cog', text: 'Pengaturan', action: () => showNotification('Fitur pengaturan akan segera hadir', 'info') }
+            ];
+
+            if (currentUser.role === 'admin') {
+                menuItems.push({ icon: 'fas fa-tachometer-alt', text: 'Dashboard Admin', action: showAdminDashboard });
+            }
+
+            menuItems.push({ icon: 'fas fa-sign-out-alt', text: 'Keluar', action: logout });
+
+            menuItems.forEach(item => {
+                const menuItem = document.createElement('button');
+                menuItem.className = 'w-full text-left px-4 py-2 hover:bg-gray-100 flex items-center space-x-3';
+                menuItem.innerHTML = `<i class="${item.icon} text-gray-600"></i><span>${item.text}</span>`;
+                menuItem.onclick = () => {
+                    userMenu.remove();
+                    item.action();
+                };
+                userMenu.appendChild(menuItem);
+            });
+
+            document.body.appendChild(userMenu);
+
+            // Close menu when clicking outside
+            setTimeout(() => {
+                document.addEventListener('click', function closeMenu(e) {
+                    if (!userMenu.contains(e.target)) {
+                        userMenu.remove();
+                        document.removeEventListener('click', closeMenu);
+                    }
+                });
+            }, 100);
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('ferryTixUser');
+            
+            // Reset UI
+            const loginBtn = document.getElementById('loginBtn');
+            loginBtn.innerHTML = '<i class="fas fa-user mr-2"></i>Masuk';
+            loginBtn.onclick = () => {
+                document.getElementById('loginModal').classList.remove('hidden');
+                document.getElementById('loginModal').classList.add('flex');
+            };
+            
+            // Hide admin menu
+            document.getElementById('adminMenuLink').classList.add('hidden');
+            
+            // Return to main content
+            showMainContent();
+            
+            showNotification('Anda telah keluar', 'info');
+        }
+
+        function updateLanguage() {
+            // Simplified language update
+            if (currentLanguage === 'en') {
+                document.querySelector('h1').textContent = 'Book Ferry Tickets Online';
+                document.querySelector('h1 + p').textContent = 'Easy, Fast, and Reliable';
+            } else {
+                document.querySelector('h1').textContent = 'Pesan Tiket Ferry Online';
+                document.querySelector('h1 + p').textContent = 'Mudah, Cepat, dan Terpercaya';
+            }
+        }
+
+        // Modal close functions
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+            document.getElementById('loginModal').classList.remove('flex');
+        }
+
+        function closeSearchModal() {
+            document.getElementById('searchResultsModal').classList.add('hidden');
+            document.getElementById('searchResultsModal').classList.remove('flex');
+        }
+
+        function closeBookingModal() {
+            document.getElementById('bookingModal').classList.add('hidden');
+            document.getElementById('bookingModal').classList.remove('flex');
+        }
+
+        function closeFeatureModal() {
+            document.getElementById('featureModal').classList.add('hidden');
+            document.getElementById('featureModal').classList.remove('flex');
+        }
+
+        function closeAllModals() {
+            closeLoginModal();
+            closeSearchModal();
+            closeBookingModal();
+            closeFeatureModal();
+            closeScheduleManagerModal();
+            closeBoardingValidatorModal();
+            closeBroadcastManagerModal();
+        }
+
+        // Admin Management Functions
+        function showScheduleManager(mode) {
+            if (!currentUser || currentUser.role !== 'admin') {
+                showNotification('Akses ditolak. Hanya admin yang dapat mengakses fitur ini.', 'error');
+                return;
+            }
+
+            const modal = document.getElementById('scheduleManagerModal');
+            const title = document.getElementById('scheduleManagerTitle');
+            const content = document.getElementById('scheduleManagerContent');
+
+            if (mode === 'add') {
+                title.textContent = 'Tambah Jadwal Baru';
+                content.innerHTML = createAddScheduleForm();
+            } else {
+                title.textContent = 'Edit Jadwal';
+                content.innerHTML = createEditScheduleList();
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function createAddScheduleForm() {
+            return `
+                <form id="addScheduleForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nama Kapal</label>
+                            <input type="text" id="ferryName" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Contoh: KMP Dharma Ferry II" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Rute</label>
+                            <select id="routeSelect" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">Pilih Rute</option>
+                                <option value="Jakarta - Bali">Jakarta - Bali</option>
+                                <option value="Surabaya - Lombok">Surabaya - Lombok</option>
+                                <option value="Batam - Singapore">Batam - Singapore</option>
+                                <option value="Bali - Lombok">Bali - Lombok</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Waktu Keberangkatan</label>
+                            <input type="time" id="departureTime" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Waktu Tiba</label>
+                            <input type="time" id="arrivalTime" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label>
+                            <input type="date" id="scheduleDate" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Kapasitas Total</label>
+                            <input type="number" id="totalCapacity" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="300" min="50" max="1000" required>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h4 class="font-semibold text-gray-800 mb-3">Harga Tiket</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Ekonomi (Rp)</label>
+                                <input type="number" id="economyPrice" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="150000" min="50000" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">VIP (Rp)</label>
+                                <input type="number" id="vipPrice" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="250000" min="100000" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Kabin (Rp)</label>
+                                <input type="number" id="cabinPrice" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="400000" min="200000" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-4">
+                        <button type="button" onclick="closeScheduleManagerModal()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300 transition-colors">
+                            Batal
+                        </button>
+                        <button type="submit" class="flex-1 gradient-bg text-white py-3 rounded-lg hover:opacity-90 transition-opacity">
+                            <i class="fas fa-plus mr-2"></i>Tambah Jadwal
+                        </button>
+                    </div>
+                </form>
+            `;
+        }
+
+        function createEditScheduleList() {
+            let scheduleList = `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="font-semibold text-gray-800">Jadwal Hari Ini</h4>
+                        <button onclick="refreshScheduleList()" class="text-blue-600 hover:text-blue-800">
+                            <i class="fas fa-sync-alt mr-1"></i>Refresh
+                        </button>
+                    </div>
+            `;
+
+            scheduleData.forEach(schedule => {
+                const statusColor = schedule.status === 'active' ? 'green' : schedule.status === 'delayed' ? 'yellow' : 'red';
+                const occupancyRate = Math.round((schedule.booked / schedule.capacity) * 100);
+                
+                scheduleList += `
+                    <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h5 class="font-semibold text-gray-800">${schedule.ferryName}</h5>
+                                <p class="text-sm text-gray-600">${schedule.route}</p>
+                                <p class="text-sm text-gray-600">${schedule.departure} - ${schedule.arrival}</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="bg-${statusColor}-100 text-${statusColor}-800 px-2 py-1 rounded-full text-xs capitalize">${schedule.status}</span>
+                                <p class="text-sm text-gray-600 mt-1">${schedule.booked}/${schedule.capacity} (${occupancyRate}%)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="w-full bg-gray-200 rounded-full h-2 mb-3">
+                            <div class="bg-blue-600 h-2 rounded-full" style="width: ${occupancyRate}%"></div>
+                        </div>
+                        
+                        <div class="flex space-x-2">
+                            <button onclick="editSchedule('${schedule.id}')" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors text-sm">
+                                <i class="fas fa-edit mr-1"></i>Edit
+                            </button>
+                            <button onclick="toggleScheduleStatus('${schedule.id}')" class="flex-1 bg-yellow-600 text-white py-2 px-4 rounded-lg hover:bg-yellow-700 transition-colors text-sm">
+                                <i class="fas fa-pause mr-1"></i>Toggle Status
+                            </button>
+                            <button onclick="deleteSchedule('${schedule.id}')" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors text-sm">
+                                <i class="fas fa-trash mr-1"></i>Hapus
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            scheduleList += '</div>';
+            return scheduleList;
+        }
+
+        function showBoardingValidator(mode) {
+            if (!currentUser || currentUser.role !== 'admin') {
+                showNotification('Akses ditolak. Hanya admin yang dapat mengakses fitur ini.', 'error');
+                return;
+            }
+
+            const modal = document.getElementById('boardingValidatorModal');
+            const title = document.getElementById('boardingValidatorTitle');
+            const content = document.getElementById('boardingValidatorContent');
+
+            if (mode === 'scan') {
+                title.textContent = 'Scan QR Code Boarding';
+                content.innerHTML = createQRScannerInterface();
+            } else {
+                title.textContent = 'Daftar Penumpang';
+                content.innerHTML = createPassengerList();
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function createQRScannerInterface() {
+            return `
+                <div class="space-y-6">
+                    <div class="text-center">
+                        <div class="bg-green-100 w-32 h-32 rounded-lg flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-qrcode text-6xl text-green-600"></i>
+                        </div>
+                        <h4 class="font-semibold text-gray-800 mb-2">Scanner QR Code Aktif</h4>
+                        <p class="text-gray-600 text-sm">Arahkan kamera ke QR code tiket penumpang</p>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h5 class="font-medium text-gray-800 mb-3">Manual Input Tiket</h5>
+                        <div class="flex space-x-3">
+                            <input type="text" id="manualTicketId" placeholder="Masukkan ID Tiket (contoh: TKT001)" class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                            <button onclick="validateTicketManual()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors">
+                                <i class="fas fa-check mr-2"></i>Validasi
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="validationResult" class="hidden">
+                        <!-- Validation result will appear here -->
+                    </div>
+                    
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <h5 class="font-medium text-blue-800 mb-2">📊 Statistik Boarding Hari Ini</h5>
+                        <div class="grid grid-cols-3 gap-4 text-center">
+                            <div>
+                                <p class="text-2xl font-bold text-blue-600">${passengerData.filter(p => p.boardingStatus === 'boarded').length}</p>
+                                <p class="text-sm text-blue-600">Sudah Boarding</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-bold text-yellow-600">${passengerData.filter(p => p.boardingStatus === 'checked-in').length}</p>
+                                <p class="text-sm text-yellow-600">Check-in</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-bold text-gray-600">${passengerData.filter(p => p.boardingStatus === 'pending').length}</p>
+                                <p class="text-sm text-gray-600">Belum Check-in</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createPassengerList() {
+            let passengerList = `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="font-semibold text-gray-800">Daftar Penumpang Hari Ini</h4>
+                        <div class="flex space-x-2">
+                            <select id="scheduleFilter" onchange="filterPassengersBySchedule()" class="p-2 border border-gray-300 rounded-lg text-sm">
+                                <option value="">Semua Jadwal</option>
+                                ${scheduleData.map(s => `<option value="${s.id}">${s.ferryName} - ${s.route}</option>`).join('')}
+                            </select>
+                            <button onclick="refreshPassengerList()" class="text-blue-600 hover:text-blue-800">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="text-left p-3 font-medium text-gray-700">ID Tiket</th>
+                                    <th class="text-left p-3 font-medium text-gray-700">Nama</th>
+                                    <th class="text-left p-3 font-medium text-gray-700">Jadwal</th>
+                                    <th class="text-left p-3 font-medium text-gray-700">Kelas</th>
+                                    <th class="text-left p-3 font-medium text-gray-700">Status</th>
+                                    <th class="text-left p-3 font-medium text-gray-700">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+            `;
+
+            passengerData.forEach(passenger => {
+                const schedule = scheduleData.find(s => s.id === passenger.scheduleId);
+                const statusColors = {
+                    'pending': 'bg-gray-100 text-gray-800',
+                    'checked-in': 'bg-yellow-100 text-yellow-800',
+                    'boarded': 'bg-green-100 text-green-800'
+                };
+
+                passengerList += `
+                    <tr class="hover:bg-gray-50">
+                        <td class="p-3 font-mono text-xs">${passenger.id}</td>
+                        <td class="p-3">
+                            <div>
+                                <p class="font-medium">${passenger.name}</p>
+                                <p class="text-gray-600 text-xs">${passenger.phone}</p>
+                            </div>
+                        </td>
+                        <td class="p-3">
+                            <div>
+                                <p class="font-medium">${schedule ? schedule.ferryName : 'N/A'}</p>
+                                <p class="text-gray-600 text-xs">${schedule ? schedule.route : 'N/A'}</p>
+                            </div>
+                        </td>
+                        <td class="p-3">
+                            <span class="capitalize">${passenger.seatClass}</span>
+                        </td>
+                        <td class="p-3">
+                            <span class="px-2 py-1 rounded-full text-xs ${statusColors[passenger.boardingStatus]}">${passenger.boardingStatus}</span>
+                        </td>
+                        <td class="p-3">
+                            <div class="flex space-x-1">
+                                ${passenger.boardingStatus === 'pending' ? 
+                                    `<button onclick="checkInPassenger('${passenger.id}')" class="bg-yellow-600 text-white px-2 py-1 rounded text-xs hover:bg-yellow-700">Check-in</button>` : ''}
+                                ${passenger.boardingStatus === 'checked-in' ? 
+                                    `<button onclick="boardPassenger('${passenger.id}')" class="bg-green-600 text-white px-2 py-1 rounded text-xs hover:bg-green-700">Board</button>` : ''}
+                                <button onclick="viewPassengerDetails('${passenger.id}')" class="bg-blue-600 text-white px-2 py-1 rounded text-xs hover:bg-blue-700">Detail</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            passengerList += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            return passengerList;
+        }
+
+        function showBroadcastManager(type) {
+            if (!currentUser || currentUser.role !== 'admin') {
+                showNotification('Akses ditolak. Hanya admin yang dapat mengakses fitur ini.', 'error');
+                return;
+            }
+
+            const modal = document.getElementById('broadcastManagerModal');
+            const title = document.getElementById('broadcastManagerTitle');
+            const content = document.getElementById('broadcastManagerContent');
+
+            title.textContent = type === 'warning' ? 'Kirim Peringatan' : 'Broadcast Notifikasi Umum';
+            content.innerHTML = createBroadcastForm(type);
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function createBroadcastForm(type) {
+            const isWarning = type === 'warning';
+            
+            return `
+                <div class="space-y-6">
+                    <form id="broadcastForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Judul Notifikasi</label>
+                            <input type="text" id="broadcastTitle" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                                   placeholder="${isWarning ? 'Contoh: Peringatan Cuaca Buruk' : 'Contoh: Promo Spesial Akhir Tahun'}" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Pesan</label>
+                            <textarea id="broadcastMessage" rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                                      placeholder="${isWarning ? 'Jelaskan situasi dan dampaknya terhadap jadwal...' : 'Tulis pesan promosi atau informasi umum...'}" required></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Target Penerima</label>
+                            <select id="broadcastTarget" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">Pilih Target</option>
+                                <option value="all">Semua Pengguna</option>
+                                ${scheduleData.map(s => `<option value="${s.id}">Penumpang ${s.ferryName} - ${s.route}</option>`).join('')}
+                            </select>
+                        </div>
+                        
+                        <div class="bg-${isWarning ? 'red' : 'blue'}-50 rounded-lg p-4">
+                            <h5 class="font-medium text-${isWarning ? 'red' : 'blue'}-800 mb-2">
+                                ${isWarning ? '⚠️ Peringatan' : '📢 Informasi'}
+                            </h5>
+                            <p class="text-sm text-${isWarning ? 'red' : 'blue'}-700">
+                                ${isWarning ? 
+                                    'Peringatan akan dikirim sebagai notifikasi prioritas tinggi dan SMS ke semua penumpang terkait.' : 
+                                    'Notifikasi akan dikirim melalui push notification dan email ke target yang dipilih.'}
+                            </p>
+                        </div>
+                        
+                        <div class="flex space-x-4">
+                            <button type="button" onclick="closeBroadcastManagerModal()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300 transition-colors">
+                                Batal
+                            </button>
+                            <button type="submit" class="flex-1 bg-${isWarning ? 'red' : 'blue'}-600 text-white py-3 rounded-lg hover:bg-${isWarning ? 'red' : 'blue'}-700 transition-colors">
+                                <i class="fas fa-${isWarning ? 'exclamation-triangle' : 'paper-plane'} mr-2"></i>
+                                ${isWarning ? 'Kirim Peringatan' : 'Kirim Notifikasi'}
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="border-t pt-6">
+                        <h5 class="font-medium text-gray-800 mb-3">Riwayat Broadcast</h5>
+                        <div class="space-y-2 max-h-40 overflow-y-auto">
+                            ${broadcastHistory.map(broadcast => `
+                                <div class="bg-gray-50 rounded-lg p-3">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <p class="font-medium text-sm">${broadcast.title}</p>
+                                            <p class="text-xs text-gray-600">${broadcast.message.substring(0, 50)}...</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="bg-${broadcast.type === 'warning' ? 'red' : 'blue'}-100 text-${broadcast.type === 'warning' ? 'red' : 'blue'}-800 px-2 py-1 rounded-full text-xs">
+                                                ${broadcast.type}
+                                            </span>
+                                            <p class="text-xs text-gray-500 mt-1">${broadcast.timestamp}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Admin Modal Close Functions
+        function closeScheduleManagerModal() {
+            document.getElementById('scheduleManagerModal').classList.add('hidden');
+            document.getElementById('scheduleManagerModal').classList.remove('flex');
+        }
+
+        function closeBoardingValidatorModal() {
+            document.getElementById('boardingValidatorModal').classList.add('hidden');
+            document.getElementById('boardingValidatorModal').classList.remove('flex');
+        }
+
+        function closeBroadcastManagerModal() {
+            document.getElementById('broadcastManagerModal').classList.add('hidden');
+            document.getElementById('broadcastManagerModal').classList.remove('flex');
+        }
+
+        // Navigation functions
+        function showMainContent() {
+            document.getElementById('mainContent').classList.remove('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+        }
+
+        function showAdminDashboard() {
+            if (!currentUser || currentUser.role !== 'admin') {
+                showNotification('Akses ditolak. Hanya admin yang dapat mengakses dashboard.', 'error');
+                return;
+            }
+            
+            document.getElementById('mainContent').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.remove('hidden');
+            
+            // Update dashboard stats (simulate real-time data)
+            updateDashboardStats();
+        }
+
+        function updateDashboardStats() {
+            // Simulate real-time dashboard updates
+            const stats = {
+                ticketsSold: Math.floor(Math.random() * 500) + 1000,
+                revenue: Math.floor(Math.random() * 100) + 200,
+                activeShips: Math.floor(Math.random() * 10) + 20,
+                passengers: Math.floor(Math.random() * 1000) + 3000
+            };
+
+            // Update the stats in the dashboard (if elements exist)
+            setTimeout(() => {
+                const elements = document.querySelectorAll('#adminDashboard .text-2xl.font-bold');
+                if (elements.length >= 4) {
+                    elements[0].textContent = stats.ticketsSold.toLocaleString('id-ID');
+                    elements[1].textContent = `Rp ${stats.revenue}M`;
+                    elements[2].textContent = stats.activeShips;
+                    elements[3].textContent = stats.passengers.toLocaleString('id-ID');
+                }
+            }, 100);
+        }
+
+        // Admin Interactive Functions
+        function validateTicketManual() {
+            const ticketId = document.getElementById('manualTicketId').value.trim();
+            const resultDiv = document.getElementById('validationResult');
+            
+            if (!ticketId) {
+                showNotification('Masukkan ID tiket terlebih dahulu', 'error');
+                return;
+            }
+            
+            const passenger = passengerData.find(p => p.id === ticketId);
+            
+            if (!passenger) {
+                resultDiv.innerHTML = `
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                        <div class="flex items-center">
+                            <i class="fas fa-times-circle text-red-600 text-xl mr-3"></i>
+                            <div>
+                                <h5 class="font-medium text-red-800">Tiket Tidak Valid</h5>
+                                <p class="text-sm text-red-700">ID tiket ${ticketId} tidak ditemukan dalam sistem.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                resultDiv.classList.remove('hidden');
+                return;
+            }
+            
+            const schedule = scheduleData.find(s => s.id === passenger.scheduleId);
+            
+            resultDiv.innerHTML = `
+                <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                    <div class="flex items-start">
+                        <i class="fas fa-check-circle text-green-600 text-xl mr-3 mt-1"></i>
+                        <div class="flex-1">
+                            <h5 class="font-medium text-green-800 mb-2">Tiket Valid ✓</h5>
+                            <div class="grid grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <p class="text-green-700"><strong>Nama:</strong> ${passenger.name}</p>
+                                    <p class="text-green-700"><strong>Kelas:</strong> ${passenger.seatClass}</p>
+                                    <p class="text-green-700"><strong>Status:</strong> ${passenger.boardingStatus}</p>
+                                </div>
+                                <div>
+                                    <p class="text-green-700"><strong>Kapal:</strong> ${schedule ? schedule.ferryName : 'N/A'}</p>
+                                    <p class="text-green-700"><strong>Rute:</strong> ${schedule ? schedule.route : 'N/A'}</p>
+                                    <p class="text-green-700"><strong>Waktu:</strong> ${schedule ? schedule.departure : 'N/A'}</p>
+                                </div>
+                            </div>
+                            <div class="mt-3 flex space-x-2">
+                                ${passenger.boardingStatus === 'pending' ? 
+                                    `<button onclick="checkInPassenger('${passenger.id}')" class="bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700 text-sm">Check-in Sekarang</button>` : ''}
+                                ${passenger.boardingStatus === 'checked-in' ? 
+                                    `<button onclick="boardPassenger('${passenger.id}')" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 text-sm">Boarding Sekarang</button>` : ''}
+                                ${passenger.boardingStatus === 'boarded' ? 
+                                    `<span class="bg-green-100 text-green-800 px-4 py-2 rounded-lg text-sm">Sudah Boarding</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            resultDiv.classList.remove('hidden');
+        }
+        
+        function checkInPassenger(passengerId) {
+            const passenger = passengerData.find(p => p.id === passengerId);
+            if (passenger) {
+                passenger.boardingStatus = 'checked-in';
+                passenger.checkInTime = new Date().toLocaleString('id-ID');
+                saveToStorage('ferryTix_passengers', passengerData);
+                showNotification(`${passenger.name} berhasil check-in!`, 'success');
+                
+                // Refresh the current view
+                if (document.getElementById('boardingValidatorModal').classList.contains('flex')) {
+                    const content = document.getElementById('boardingValidatorContent');
+                    if (content.innerHTML.includes('Scanner QR Code')) {
+                        content.innerHTML = createQRScannerInterface();
+                    } else {
+                        content.innerHTML = createPassengerList();
+                    }
+                }
+            }
+        }
+        
+        function boardPassenger(passengerId) {
+            const passenger = passengerData.find(p => p.id === passengerId);
+            if (passenger) {
+                passenger.boardingStatus = 'boarded';
+                saveToStorage('ferryTix_passengers', passengerData);
+                showNotification(`${passenger.name} berhasil boarding!`, 'success');
+                
+                // Refresh the current view
+                if (document.getElementById('boardingValidatorModal').classList.contains('flex')) {
+                    const content = document.getElementById('boardingValidatorContent');
+                    if (content.innerHTML.includes('Scanner QR Code')) {
+                        content.innerHTML = createQRScannerInterface();
+                    } else {
+                        content.innerHTML = createPassengerList();
+                    }
+                }
+            }
+        }
+        
+        function viewPassengerDetails(passengerId) {
+            const passenger = passengerData.find(p => p.id === passengerId);
+            const schedule = scheduleData.find(s => s.id === passenger.scheduleId);
+            
+            if (passenger) {
+                const detailModal = document.createElement('div');
+                detailModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+                detailModal.innerHTML = `
+                    <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Detail Penumpang</h3>
+                        <div class="space-y-3">
+                            <div><strong>ID Tiket:</strong> ${passenger.id}</div>
+                            <div><strong>Nama:</strong> ${passenger.name}</div>
+                            <div><strong>Email:</strong> ${passenger.email}</div>
+                            <div><strong>Telepon:</strong> ${passenger.phone}</div>
+                            <div><strong>Kelas:</strong> ${passenger.seatClass}</div>
+                            <div><strong>Status:</strong> ${passenger.boardingStatus}</div>
+                            <div><strong>Kapal:</strong> ${schedule ? schedule.ferryName : 'N/A'}</div>
+                            <div><strong>Rute:</strong> ${schedule ? schedule.route : 'N/A'}</div>
+                            ${passenger.checkInTime ? `<div><strong>Check-in:</strong> ${passenger.checkInTime}</div>` : ''}
+                        </div>
+                        <button onclick="this.parentElement.parentElement.remove()" class="w-full mt-4 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">
+                            Tutup
+                        </button>
+                    </div>
+                `;
+                document.body.appendChild(detailModal);
+            }
+        }
+        
+        // Schedule Management Functions
+        function editSchedule(scheduleId) {
+            const schedule = scheduleData.find(s => s.id === scheduleId);
+            if (!schedule) {
+                showNotification('Jadwal tidak ditemukan', 'error');
+                return;
+            }
+
+            const modal = document.getElementById('scheduleManagerModal');
+            const title = document.getElementById('scheduleManagerTitle');
+            const content = document.getElementById('scheduleManagerContent');
+
+            title.textContent = 'Edit Jadwal';
+            content.innerHTML = createEditScheduleForm(schedule);
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function createEditScheduleForm(schedule) {
+            return `
+                <form id="editScheduleForm" class="space-y-6">
+                    <input type="hidden" id="editScheduleId" value="${schedule.id}">
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nama Kapal</label>
+                            <input type="text" id="editFerryName" value="${schedule.ferryName}" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Rute</label>
+                            <select id="editRouteSelect" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">Pilih Rute</option>
+                                <option value="Jakarta - Bali" ${schedule.route === 'Jakarta - Bali' ? 'selected' : ''}>Jakarta - Bali</option>
+                                <option value="Surabaya - Lombok" ${schedule.route === 'Surabaya - Lombok' ? 'selected' : ''}>Surabaya - Lombok</option>
+                                <option value="Batam - Singapore" ${schedule.route === 'Batam - Singapore' ? 'selected' : ''}>Batam - Singapore</option>
+                                <option value="Bali - Lombok" ${schedule.route === 'Bali - Lombok' ? 'selected' : ''}>Bali - Lombok</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Waktu Keberangkatan</label>
+                            <input type="time" id="editDepartureTime" value="${schedule.departure}" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Waktu Tiba</label>
+                            <input type="time" id="editArrivalTime" value="${schedule.arrival}" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label>
+                            <input type="date" id="editScheduleDate" value="${schedule.date}" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Kapasitas Total</label>
+                            <input type="number" id="editTotalCapacity" value="${schedule.capacity}" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" min="50" max="1000" required>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h4 class="font-semibold text-gray-800 mb-3">Harga Tiket</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Ekonomi (Rp)</label>
+                                <input type="number" id="editEconomyPrice" value="${schedule.economyPrice || 150000}" class="w-full p-3 border border-gray-300 rounded-lg" min="50000" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">VIP (Rp)</label>
+                                <input type="number" id="editVipPrice" value="${schedule.vipPrice || 250000}" class="w-full p-3 border border-gray-300 rounded-lg" min="100000" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Kabin (Rp)</label>
+                                <input type="number" id="editCabinPrice" value="${schedule.cabinPrice || 400000}" class="w-full p-3 border border-gray-300 rounded-lg" min="200000" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <h4 class="font-semibold text-blue-800 mb-2">📊 Status Saat Ini</h4>
+                        <div class="grid grid-cols-3 gap-4 text-center">
+                            <div>
+                                <p class="text-lg font-bold text-blue-600">${schedule.booked}</p>
+                                <p class="text-sm text-blue-600">Tiket Terjual</p>
+                            </div>
+                            <div>
+                                <p class="text-lg font-bold text-green-600">${schedule.capacity - schedule.booked}</p>
+                                <p class="text-sm text-green-600">Tersisa</p>
+                            </div>
+                            <div>
+                                <p class="text-lg font-bold text-purple-600">${Math.round((schedule.booked / schedule.capacity) * 100)}%</p>
+                                <p class="text-sm text-purple-600">Okupansi</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-4">
+                        <button type="button" onclick="showScheduleManager('edit')" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300 transition-colors">
+                            <i class="fas fa-arrow-left mr-2"></i>Kembali
+                        </button>
+                        <button type="submit" class="flex-1 gradient-bg text-white py-3 rounded-lg hover:opacity-90 transition-opacity">
+                            <i class="fas fa-save mr-2"></i>Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
+            `;
+        }
+        
+        function toggleScheduleStatus(scheduleId) {
+            const schedule = scheduleData.find(s => s.id === scheduleId);
+            if (schedule) {
+                schedule.status = schedule.status === 'active' ? 'delayed' : 'active';
+                saveToStorage('ferryTix_schedules', scheduleData);
+                showNotification(`Status ${schedule.ferryName} diubah menjadi ${schedule.status}`, 'success');
+                
+                // Refresh schedule list
+                if (document.getElementById('scheduleManagerModal').classList.contains('flex')) {
+                    document.getElementById('scheduleManagerContent').innerHTML = createEditScheduleList();
+                }
+            }
+        }
+        
+        function deleteSchedule(scheduleId) {
+            if (confirm('Apakah Anda yakin ingin menghapus jadwal ini?')) {
+                const index = scheduleData.findIndex(s => s.id === scheduleId);
+                if (index > -1) {
+                    const schedule = scheduleData[index];
+                    scheduleData.splice(index, 1);
+                    saveToStorage('ferryTix_schedules', scheduleData);
+                    showNotification(`Jadwal ${schedule.ferryName} berhasil dihapus`, 'success');
+                    
+                    // Refresh schedule list
+                    if (document.getElementById('scheduleManagerModal').classList.contains('flex')) {
+                        document.getElementById('scheduleManagerContent').innerHTML = createEditScheduleList();
+                    }
+                }
+            }
+        }
+        
+        function refreshScheduleList() {
+            // Reload data from localStorage
+            scheduleData = loadFromStorage('ferryTix_schedules') || scheduleData;
+            showNotification('Data jadwal diperbarui', 'info');
+            if (document.getElementById('scheduleManagerModal').classList.contains('flex')) {
+                document.getElementById('scheduleManagerContent').innerHTML = createEditScheduleList();
+            }
+        }
+        
+        function refreshPassengerList() {
+            // Reload data from localStorage
+            passengerData = loadFromStorage('ferryTix_passengers') || passengerData;
+            showNotification('Data penumpang diperbarui', 'info');
+            if (document.getElementById('boardingValidatorModal').classList.contains('flex')) {
+                document.getElementById('boardingValidatorContent').innerHTML = createPassengerList();
+            }
+        }
+
+        // Add filter function for passenger list
+        function filterPassengersBySchedule() {
+            const scheduleFilter = document.getElementById('scheduleFilter').value;
+            let filteredPassengers = passengerData;
+            
+            if (scheduleFilter) {
+                filteredPassengers = passengerData.filter(p => p.scheduleId === scheduleFilter);
+            }
+            
+            // Update the passenger list with filtered data
+            const tbody = document.querySelector('#boardingValidatorContent tbody');
+            if (tbody) {
+                tbody.innerHTML = '';
+                
+                filteredPassengers.forEach(passenger => {
+                    const schedule = scheduleData.find(s => s.id === passenger.scheduleId);
+                    const statusColors = {
+                        'pending': 'bg-gray-100 text-gray-800',
+                        'checked-in': 'bg-yellow-100 text-yellow-800',
+                        'boarded': 'bg-green-100 text-green-800'
+                    };
+
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-gray-50';
+                    row.innerHTML = `
+                        <td class="p-3 font-mono text-xs">${passenger.id}</td>
+                        <td class="p-3">
+                            <div>
+                                <p class="font-medium">${passenger.name}</p>
+                                <p class="text-gray-600 text-xs">${passenger.phone}</p>
+                            </div>
+                        </td>
+                        <td class="p-3">
+                            <div>
+                                <p class="font-medium">${schedule ? schedule.ferryName : 'N/A'}</p>
+                                <p class="text-gray-600 text-xs">${schedule ? schedule.route : 'N/A'}</p>
+                            </div>
+                        </td>
+                        <td class="p-3">
+                            <span class="capitalize">${passenger.seatClass}</span>
+                        </td>
+                        <td class="p-3">
+                            <span class="px-2 py-1 rounded-full text-xs ${statusColors[passenger.boardingStatus]}">${passenger.boardingStatus}</span>
+                        </td>
+                        <td class="p-3">
+                            <div class="flex space-x-1">
+                                ${passenger.boardingStatus === 'pending' ? 
+                                    `<button onclick="checkInPassenger('${passenger.id}')" class="bg-yellow-600 text-white px-2 py-1 rounded text-xs hover:bg-yellow-700">Check-in</button>` : ''}
+                                ${passenger.boardingStatus === 'checked-in' ? 
+                                    `<button onclick="boardPassenger('${passenger.id}')" class="bg-green-600 text-white px-2 py-1 rounded text-xs hover:bg-green-700">Board</button>` : ''}
+                                <button onclick="viewPassengerDetails('${passenger.id}')" class="bg-blue-600 text-white px-2 py-1 rounded text-xs hover:bg-blue-700">Detail</button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        }
+        
+        // Form Submission Handlers
+        document.addEventListener('submit', function(e) {
+            if (e.target.id === 'addScheduleForm') {
+                e.preventDefault();
+                
+                const newSchedule = {
+                    id: 'SCH' + String(scheduleData.length + 1).padStart(3, '0'),
+                    ferryName: document.getElementById('ferryName').value,
+                    route: document.getElementById('routeSelect').value,
+                    departure: document.getElementById('departureTime').value,
+                    arrival: document.getElementById('arrivalTime').value,
+                    date: document.getElementById('scheduleDate').value,
+                    status: 'active',
+                    capacity: parseInt(document.getElementById('totalCapacity').value),
+                    booked: 0,
+                    economyPrice: parseInt(document.getElementById('economyPrice').value),
+                    vipPrice: parseInt(document.getElementById('vipPrice').value),
+                    cabinPrice: parseInt(document.getElementById('cabinPrice').value)
+                };
+                
+                scheduleData.push(newSchedule);
+                saveToStorage('ferryTix_schedules', scheduleData);
+                showNotification('Jadwal baru berhasil ditambahkan!', 'success');
+                closeScheduleManagerModal();
+            }
+            
+            if (e.target.id === 'editScheduleForm') {
+                e.preventDefault();
+                
+                const scheduleId = document.getElementById('editScheduleId').value;
+                const scheduleIndex = scheduleData.findIndex(s => s.id === scheduleId);
+                
+                if (scheduleIndex > -1) {
+                    const updatedSchedule = {
+                        ...scheduleData[scheduleIndex],
+                        ferryName: document.getElementById('editFerryName').value,
+                        route: document.getElementById('editRouteSelect').value,
+                        departure: document.getElementById('editDepartureTime').value,
+                        arrival: document.getElementById('editArrivalTime').value,
+                        date: document.getElementById('editScheduleDate').value,
+                        capacity: parseInt(document.getElementById('editTotalCapacity').value),
+                        economyPrice: parseInt(document.getElementById('editEconomyPrice').value),
+                        vipPrice: parseInt(document.getElementById('editVipPrice').value),
+                        cabinPrice: parseInt(document.getElementById('editCabinPrice').value)
+                    };
+                    
+                    scheduleData[scheduleIndex] = updatedSchedule;
+                    saveToStorage('ferryTix_schedules', scheduleData);
+                    showNotification('Jadwal berhasil diperbarui!', 'success');
+                    showScheduleManager('edit'); // Return to schedule list
+                }
+            }
+            
+            if (e.target.id === 'broadcastForm') {
+                e.preventDefault();
+                
+                const title = document.getElementById('broadcastTitle').value;
+                const message = document.getElementById('broadcastMessage').value;
+                const target = document.getElementById('broadcastTarget').value;
+                
+                const newBroadcast = {
+                    id: 'BC' + String(broadcastHistory.length + 1).padStart(3, '0'),
+                    type: title.toLowerCase().includes('peringatan') || title.toLowerCase().includes('warning') ? 'warning' : 'general',
+                    title: title,
+                    message: message,
+                    timestamp: new Date().toLocaleString('id-ID'),
+                    recipients: target,
+                    status: 'sent'
+                };
+                
+                broadcastHistory.unshift(newBroadcast);
+                saveToStorage('ferryTix_broadcasts', broadcastHistory);
+                
+                // Simulate sending notification to users
+                let recipientCount = 0;
+                if (target === 'all') {
+                    recipientCount = passengerData.length;
+                } else {
+                    recipientCount = passengerData.filter(p => p.scheduleId === target).length;
+                }
+                
+                showNotification(`Notifikasi berhasil dikirim ke ${recipientCount} penumpang!`, 'success');
+                closeBroadcastManagerModal();
+            }
+        });
+
+        // Data Management Functions
+        function exportData() {
+            if (!currentUser || currentUser.role !== 'admin') {
+                showNotification('Akses ditolak. Hanya admin yang dapat mengekspor data.', 'error');
+                return;
+            }
+
+            const exportData = {
+                schedules: scheduleData,
+                passengers: passengerData,
+                broadcasts: broadcastHistory,
+                exportDate: new Date().toISOString(),
+                version: '1.0'
+            };
+
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `ferrytix-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showNotification('Data berhasil diekspor!', 'success');
+        }
+
+        function clearAllData() {
+            if (!currentUser || currentUser.role !== 'admin') {
+                showNotification('Akses ditolak. Hanya admin yang dapat menghapus data.', 'error');
+                return;
+            }
+
+            if (confirm('⚠️ PERINGATAN: Ini akan menghapus SEMUA data aplikasi!\n\nApakah Anda yakin ingin melanjutkan?')) {
+                if (confirm('Konfirmasi sekali lagi: Semua jadwal, penumpang, dan riwayat broadcast akan dihapus permanen!')) {
+                    localStorage.removeItem('ferryTix_schedules');
+                    localStorage.removeItem('ferryTix_passengers');
+                    localStorage.removeItem('ferryTix_broadcasts');
+                    
+                    // Reinitialize with default data
+                    initializeAdminData();
+                    
+                    showNotification('Semua data telah dihapus dan direset ke data default', 'success');
+                    
+                    // Refresh current view if admin dashboard is open
+                    if (!document.getElementById('adminDashboard').classList.contains('hidden')) {
+                        updateDashboardStats();
+                    }
+                }
+            }
+        }
+
+        // Add admin utility menu
+        function showAdminUtilities() {
+            if (!currentUser || currentUser.role !== 'admin') {
+                showNotification('Akses ditolak. Hanya admin yang dapat mengakses utilitas.', 'error');
+                return;
+            }
+
+            const utilityModal = document.createElement('div');
+            utilityModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            utilityModal.innerHTML = `
+                <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Utilitas Admin</h3>
+                    <div class="space-y-3">
+                        <button onclick="exportData(); this.parentElement.parentElement.parentElement.remove();" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-download mr-2"></i>Ekspor Data
+                        </button>
+                        <button onclick="clearAllData(); this.parentElement.parentElement.parentElement.remove();" class="w-full bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition-colors">
+                            <i class="fas fa-trash mr-2"></i>Reset Semua Data
+                        </button>
+                        <div class="bg-gray-50 rounded-lg p-3">
+                            <h5 class="font-medium text-gray-800 mb-2">📊 Storage Info</h5>
+                            <div class="text-sm text-gray-600 space-y-1">
+                                <div>Jadwal: ${scheduleData.length} item</div>
+                                <div>Penumpang: ${passengerData.length} item</div>
+                                <div>Broadcast: ${broadcastHistory.length} item</div>
+                            </div>
+                        </div>
+                        <button onclick="this.parentElement.parentElement.parentElement.remove()" class="w-full bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300 transition-colors">
+                            Tutup
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(utilityModal);
+        }
+
+        // Simulate some dynamic updates
+        setInterval(() => {
+            // Update ferry positions, availability, etc.
+            // This would connect to real APIs in production
+            
+            // Auto-save current state periodically
+            if (currentUser && currentUser.role === 'admin') {
+                saveToStorage('ferryTix_schedules', scheduleData);
+                saveToStorage('ferryTix_passengers', passengerData);
+                saveToStorage('ferryTix_broadcasts', broadcastHistory);
+            }
+        }, 30000);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'974b40c1a5823f61',t:'MTc1NjEyNjYyMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
